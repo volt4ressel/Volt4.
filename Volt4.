@@ -1,0 +1,170 @@
+import React, { useState } from "react";
+
+export default function StreetwearSite() {
+  const products = [
+    { id: 1, name: "Chrome Hearts Hoodie", price: 150, originalPrice: 250, cost: 80 },
+    { id: 2, name: "Denim Tear Hoodie", price: 130, originalPrice: 200, cost: 50 },
+    { id: 3, name: "BAPE Shark Hoodie", price: 120, originalPrice: 180, cost: 60 },
+    { id: 4, name: "Hellstar Tee", price: 95, originalPrice: 140, cost: 40 },
+    { id: 5, name: "SP5DER Hoodie", price: 130, originalPrice: 190, cost: 55 },
+    { id: 6, name: "Luxury Cologne", price: 80, originalPrice: 120, cost: 30 }
+  ];
+
+  const [cart, setCart] = useState([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [orders, setOrders] = useState([]);
+  const [trackingId, setTrackingId] = useState("");
+  const [trackedOrder, setTrackedOrder] = useState(null);
+
+  const shippingFee = 15;
+
+  const addToCart = (product) => setCart([...cart, product]);
+
+  const removeFromCart = (index) => {
+    const updated = [...cart];
+    updated.splice(index, 1);
+    setCart(updated);
+  };
+
+  const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
+  const costTotal = cart.reduce((sum, item) => sum + item.cost, 0);
+  const profit = subtotal - costTotal;
+  const total = subtotal + (cart.length ? shippingFee : 0);
+
+  const checkout = () => {
+    if (!cart.length) return;
+
+    const newOrder = {
+      id: "ORD" + Math.floor(Math.random() * 1000000),
+      items: cart,
+      total,
+      status: "Processing",
+      tracking: "TRK" + Math.floor(Math.random() * 100000000)
+    };
+
+    setOrders([...orders, newOrder]);
+    setCart([]);
+    setCartOpen(false);
+    alert(`Order placed! ID: ${newOrder.id}`);
+  };
+
+  const trackOrder = () => {
+    const order = orders.find(o => o.id === trackingId);
+    setTrackedOrder(order || null);
+  };
+
+  return (
+    <div className="min-h-screen bg-black text-white font-sans">
+      {/* NAVBAR */}
+      <nav className="flex justify-between items-center px-8 py-5 border-b border-gray-800">
+        <h1 className="text-3xl font-bold tracking-wide">HYPEVAULT</h1>
+        <button
+          onClick={() => setCartOpen(!cartOpen)}
+          className="bg-white text-black px-4 py-2 rounded-xl hover:opacity-80 transition"
+        >
+          Cart ({cart.length})
+        </button>
+      </nav>
+
+      {/* CART */}
+      {cartOpen && (
+        <div className="fixed right-0 top-0 h-full w-80 bg-gray-950 p-6 shadow-2xl animate-slide-in">
+          <h2 className="text-2xl font-bold mb-4">Cart</h2>
+
+          {!cart.length ? (
+            <p className="text-gray-400">Empty</p>
+          ) : (
+            <>
+              {cart.map((item, i) => (
+                <div key={i} className="flex justify-between mb-3">
+                  <div>
+                    <p>{item.name}</p>
+                    <p className="text-sm text-gray-500">Cost ${item.cost}</p>
+                  </div>
+                  <div className="text-right">
+                    <p>${item.price}</p>
+                    <button onClick={() => removeFromCart(i)} className="text-red-400 text-xs">Remove</button>
+                  </div>
+                </div>
+              ))}
+
+              <div className="border-t border-gray-700 pt-4 mt-4 text-sm space-y-1">
+                <p>Subtotal: ${subtotal}</p>
+                <p>Shipping: ${shippingFee}</p>
+                <p className="font-bold">Total: ${total}</p>
+                <p className="text-green-400">Profit: ${profit}</p>
+              </div>
+
+              <button
+                onClick={checkout}
+                className="mt-4 w-full bg-white text-black py-2 rounded-xl hover:opacity-80"
+              >
+                Checkout
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* HERO */}
+      <section className="text-center py-24">
+        <h2 className="text-5xl font-bold mb-4">Premium Streetwear Resale</h2>
+        <p className="text-gray-400 text-lg">Authentic pieces. Best prices.</p>
+      </section>
+
+      {/* PRODUCTS */}
+      <section className="grid md:grid-cols-3 gap-8 px-10 pb-16">
+        {products.map(item => (
+          <div key={item.id} className="bg-gray-900 p-6 rounded-2xl hover:scale-105 transition">
+            <div className="h-40 bg-gray-800 rounded mb-4"></div>
+
+            <h3 className="text-xl font-semibold flex gap-2 items-center">
+              {item.name}
+              <span className="bg-red-500 text-xs px-2 py-1 rounded">SALE</span>
+            </h3>
+
+            <div className="flex gap-2 items-center">
+              <span className="line-through text-gray-500">${item.originalPrice}</span>
+              <span className="font-bold">${item.price}</span>
+            </div>
+
+            <button
+              onClick={() => addToCart(item)}
+              className="mt-4 w-full bg-white text-black py-2 rounded-xl hover:opacity-80"
+            >
+              Add to Cart
+            </button>
+          </div>
+        ))}
+      </section>
+
+      {/* TRACKING */}
+      <section className="px-10 pb-16">
+        <h2 className="text-2xl font-bold mb-4">Track Order</h2>
+        <div className="flex gap-2">
+          <input
+            value={trackingId}
+            onChange={e => setTrackingId(e.target.value)}
+            placeholder="Order ID"
+            className="flex-1 p-2 bg-gray-900 border border-gray-700 rounded"
+          />
+          <button onClick={trackOrder} className="bg-white text-black px-4 rounded">Track</button>
+        </div>
+
+        {trackedOrder && (
+          <div className="mt-4 bg-gray-900 p-4 rounded">
+            <p>ID: {trackedOrder.id}</p>
+            <p>Status: {trackedOrder.status}</p>
+            <p>Tracking: {trackedOrder.tracking}</p>
+            <p>Total: ${trackedOrder.total}</p>
+          </div>
+        )}
+      </section>
+
+      {/* FOOTER */}
+      <footer className="text-center py-6 border-t border-gray-800 text-gray-500">
+        © 2026 HYPEVAULT
+      </footer>
+    </div>
+  );
+}
